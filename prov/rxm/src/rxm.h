@@ -918,6 +918,10 @@ void rxm_msg_mr_closev(struct fid_mr **mr, size_t count);
 int rxm_msg_mr_regv(struct rxm_ep *rxm_ep, const struct iovec *iov,
 		    size_t count, size_t reg_limit, uint64_t access,
 		    struct fid_mr **mr);
+int rxm_msg_mr_regv_desc(struct rxm_ep *rxm_ep, const struct iovec *iov,
+			 void **desc, size_t count, size_t reg_limit,
+			 uint64_t access, struct fid_mr **owned_mr,
+			 struct fid_mr **mr);
 int rxm_msg_mr_reg_internal(struct rxm_domain *rxm_domain, const void *buf,
 			    size_t len, uint64_t acs, uint64_t flags,
 			    struct fid_mr **mr);

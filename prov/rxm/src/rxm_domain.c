@@ -561,6 +561,48 @@ err:
 	return ret;
 }
 
+/*
+ * mr[] gets the MR for each iov, taken from its desc when there is one.
+ * owned_mr[] gets only the MRs registered here; only those may be closed.
+ */
+int rxm_msg_mr_regv_desc(struct rxm_ep *rxm_ep, const struct iovec *iov,
+			 void **desc, size_t count, size_t reg_limit,
+			 uint64_t access, struct fid_mr **owned_mr,
+			 struct fid_mr **mr)
+{
+	struct rxm_domain *rxm_domain;
+	size_t i, len;
+	int ret;
+
+	rxm_domain = container_of(rxm_ep->util_ep.domain, struct rxm_domain,
+				  util_domain);
+
+	for (i = 0; i < count; i++) {
+		owned_mr[i] = NULL;
+		mr[i] = NULL;
+		if (!reg_limit)
+			continue;
+
+		len = MIN(iov[i].iov_len, reg_limit);
+		reg_limit -= len;
+
+		if (desc && desc[i]) {
+			mr[i] = ((struct rxm_mr *) desc[i])->msg_mr;
+			continue;
+		}
+
+		ret = rxm_msg_mr_reg_internal(rxm_domain, iov[i].iov_base,
+					      len, access, 0, &owned_mr[i]);
+		if (ret)
+			goto err;
+		mr[i] = owned_mr[i];
+	}
+	return 0;
+err:
+	rxm_msg_mr_closev(owned_mr, i);
+	return ret;
+}
+
 /* Large send/recv transfers use RMA rendezvous protocol */
 static uint64_t
 rxm_mr_get_msg_access(struct rxm_domain *rxm_domain, uint64_t access)
