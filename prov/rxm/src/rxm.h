@@ -533,6 +533,7 @@ struct rxm_rx_buf {
 	struct rxm_rndv_hdr *remote_rndv_hdr;
 	size_t rndv_rma_index;
 	struct fid_mr *mr[RXM_IOV_LIMIT];
+	struct fid_mr *owned_mr[RXM_IOV_LIMIT];
 
 	/* Only differs from pkt.data for unexpected messages */
 	void *data;

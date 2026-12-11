@@ -319,7 +319,7 @@ static void rxm_rndv_rx_finish(struct rxm_rx_buf *rx_buf)
 	}
 
 	if (!rx_buf->ep->rdm_mr_local)
-		rxm_msg_mr_closev(rx_buf->mr, rx_buf->peer_entry->count);
+		rxm_msg_mr_closev(rx_buf->owned_mr, rx_buf->peer_entry->count);
 
 	rxm_finish_recv(rx_buf, rx_buf->peer_entry->msg_size);
 }
@@ -836,11 +836,12 @@ static ssize_t rxm_handle_rndv(struct rxm_rx_buf *rx_buf)
 	if (!rx_buf->ep->rdm_mr_local) {
 		total_recv_len = MIN(rx_buf->peer_entry->msg_size,
 				     rx_buf->pkt.hdr.size);
-		ret = rxm_msg_mr_regv(rx_buf->ep, rx_buf->peer_entry->iov,
-				      rx_buf->peer_entry->count,
-				      total_recv_len,
-				      rx_buf->ep->rndv_ops->rx_mr_access,
-				      rx_buf->mr);
+		ret = rxm_msg_mr_regv_desc(rx_buf->ep, rx_buf->peer_entry->iov,
+					   rx_buf->peer_entry->desc,
+					   rx_buf->peer_entry->count,
+					   total_recv_len,
+					   rx_buf->ep->rndv_ops->rx_mr_access,
+					   rx_buf->owned_mr, rx_buf->mr);
 		if (ret)
 			return ret;
 
